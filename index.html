@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sunlit Vale — Elemental Action RPG</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="viewport">
+      <div id="game-container">
+        <canvas id="game-canvas" width="1280" height="720"></canvas>
+
+        <!-- Top-Left: Quest Tracker -->
+        <div id="quest-panel" class="hud-panel hidden">
+          <div class="quest-header">
+            <span class="quest-diamond"></span>
+            <span id="quest-label">QUEST</span>
+          </div>
+          <div id="quest-title" class="quest-title"></div>
+          <div id="quest-desc" class="quest-desc"></div>
+          <div id="quest-progress-wrap" class="quest-progress-wrap hidden">
+            <div id="quest-progress-bar" class="quest-progress-bar"></div>
+            <span id="quest-progress-text" class="quest-progress-text"></span>
+          </div>
+        </div>
+
+        <!-- Top-Center: Boss HP Bar -->
+        <div id="boss-hud" class="hidden">
+          <div class="boss-name-row">
+            <span id="boss-aura-badge" class="aura-pill hidden"></span>
+            <span id="boss-name">ANCIENT RUIN GOLEM</span>
+            <span id="boss-hp-text" class="boss-hp-text"></span>
+          </div>
+          <div class="boss-bar-outer">
+            <div id="boss-hp-trail" class="boss-hp-trail"></div>
+            <div id="boss-hp-fill" class="boss-hp-fill"></div>
+          </div>
+        </div>
+
+        <!-- Top-Right: Controls, Combo & Utility Buttons -->
+        <div id="top-right-hud">
+          <div id="stats-chip" class="hud-chip hidden">
+            <span id="timer-display">00:00</span>
+            <span class="chip-sep">|</span>
+            <span id="reactions-display">0 Reactions</span>
+          </div>
+          <div id="combo-badge" class="hidden">
+            <span id="combo-count">0</span>
+            <span class="combo-label">COMBO</span>
+          </div>
+          <button id="btn-mute" class="icon-btn" title="Toggle Sound (M)" aria-label="Toggle Sound">
+            <svg id="icon-sound-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+          <button id="btn-pause" class="icon-btn hidden" title="Pause (Esc / P)" aria-label="Pause Game">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+              <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+              <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Center-Top Event Toast -->
+        <div id="banner-toast" class="hidden"></div>
+
+        <!-- Interaction Prompt -->
+        <div id="interact-prompt" class="hidden">
+          <span class="keycap">F</span>
+          <span id="interact-text">Talk to Elder Mira</span>
+        </div>
+
+        <!-- NPC Dialogue Box -->
+        <div id="dialogue-box" class="hidden">
+          <div class="dialogue-speaker" id="dialogue-speaker">Elder Mira</div>
+          <div class="dialogue-text" id="dialogue-text"></div>
+          <div class="dialogue-footer">
+            <span class="dialogue-hint">Press <span class="keycap-sm">F</span> or Click to continue</span>
+            <button id="dialogue-next-btn" class="dialogue-btn">Continue</button>
+          </div>
+        </div>
+
+        <!-- Bottom HUD: Active Status, Skills, and Party Switcher -->
+        <div id="bottom-hud" class="hidden">
+          <!-- Left-Bottom: Controls micro-legend -->
+          <div id="controls-legend">
+            <span><b>WASD</b> Move</span>
+            <span><b>LMB</b> Attack</span>
+            <span><b>Space/Shift</b> Dash</span>
+            <span><b>E</b> Skill</span>
+            <span><b>Q</b> Burst</span>
+            <span><b>1-3</b> Switch</span>
+          </div>
+
+          <!-- Center-Bottom: Active Hero HP, Stamina & Skills -->
+          <div id="active-hud">
+            <div class="bars-column">
+              <div class="hero-name-tag">
+                <span id="active-hero-name">Ignis</span>
+                <span id="active-hero-role" class="hero-role-badge">PYRO</span>
+                <span id="atk-buff-badge" class="buff-badge hidden">POWER UP</span>
+              </div>
+              <div class="stat-bar hp-bar-bg">
+                <div id="hp-bar-fill" class="hp-bar-fill"></div>
+                <span id="hp-bar-text" class="bar-text">120 / 120</span>
+              </div>
+              <div class="stat-bar stamina-bar-bg">
+                <div id="stamina-bar-fill" class="stamina-bar-fill"></div>
+              </div>
+            </div>
+
+            <div class="skills-column">
+              <button id="skill-e-btn" class="skill-btn" title="Elemental Skill (E)">
+                <svg class="cd-sweep" viewBox="0 0 44 44">
+                  <circle class="cd-ring-bg" cx="22" cy="22" r="19"></circle>
+                  <circle id="skill-e-sweep" class="cd-ring-fill" cx="22" cy="22" r="19"></circle>
+                </svg>
+                <span id="skill-e-icon" class="skill-glyph">E</span>
+                <span id="skill-e-cd" class="skill-cd-num hidden"></span>
+                <span class="skill-key">E</span>
+              </button>
+
+              <button id="skill-q-btn" class="skill-btn burst-btn" title="Elemental Burst (Q)">
+                <div id="burst-energy-fill" class="burst-energy-fill"></div>
+                <svg class="cd-sweep" viewBox="0 0 44 44">
+                  <circle class="cd-ring-bg" cx="22" cy="22" r="19"></circle>
+                  <circle id="skill-q-sweep" class="cd-ring-fill" cx="22" cy="22" r="19"></circle>
+                </svg>
+                <span id="skill-q-icon" class="skill-glyph">Q</span>
+                <span id="skill-q-cd" class="skill-cd-num hidden"></span>
+                <span class="skill-key">Q</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right-Bottom: 3 Switchable Party Portraits -->
+          <div id="party-hud"></div>
+        </div>
+
+        <!-- Title Screen Overlay -->
+        <div id="title-screen" class="overlay-screen">
+          <div class="title-card">
+            <div class="title-crest">✦ SUNLIT VALE ✦</div>
+            <h1 class="game-title">SUNLIT VALE</h1>
+            <p class="game-subtitle">Elemental Action RPG</p>
+            <div id="best-time-badge" class="best-badge hidden">
+              Best Clear: <span id="best-time-value">--:--</span>
+            </div>
+            <button id="btn-play" class="primary-btn">PLAY</button>
+            <div class="title-controls">
+              <span><b>WASD</b> Move</span>
+              <span><b>Mouse</b> Aim &amp; Attack</span>
+              <span><b>E / Q</b> Skill &amp; Burst</span>
+              <span><b>1 · 2 · 3</b> Switch Hero</span>
+              <span><b>Space</b> Dash</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div id="pause-screen" class="overlay-screen hidden">
+          <div class="modal-card">
+            <h2>PAUSED</h2>
+            <p class="modal-sub">Take a breath in Sunlit Vale</p>
+            <div class="modal-actions">
+              <button id="btn-resume" class="primary-btn">RESUME</button>
+              <button id="btn-restart-pause" class="secondary-btn">RESTART</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Defeat / Retry Overlay -->
+        <div id="defeat-screen" class="overlay-screen hidden">
+          <div class="modal-card">
+            <h2>PARTY FALLEN</h2>
+            <p class="modal-sub">The elemental crystal's light flickered out...</p>
+            <div class="modal-actions">
+              <button id="btn-retry" class="primary-btn">TRY AGAIN</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Victory Overlay -->
+        <div id="victory-screen" class="overlay-screen hidden">
+          <div class="modal-card victory-card">
+            <div class="victory-tag">✦ CRYSTAL RESTORED ✦</div>
+            <h2>VICTORY!</h2>
+            <p class="modal-sub">Sunlit Vale shines bright once more.</p>
+            <div class="victory-stats">
+              <div class="v-stat">
+                <span class="v-label">Clear Time</span>
+                <span id="victory-time" class="v-val">00:00</span>
+              </div>
+              <div class="v-stat">
+                <span class="v-label">Reactions</span>
+                <span id="victory-reactions" class="v-val">0</span>
+              </div>
+              <div class="v-stat">
+                <span class="v-label">Max Combo</span>
+                <span id="victory-combo" class="v-val">0</span>
+              </div>
+            </div>
+            <div id="victory-record" class="record-banner hidden">NEW BEST TIME!</div>
+            <div class="modal-actions">
+              <button id="btn-play-again" class="primary-btn">PLAY AGAIN</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>
